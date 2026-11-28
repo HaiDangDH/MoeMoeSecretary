@@ -26,10 +26,13 @@ python main.py
 | Thao tác | Tác dụng |
 |---|---|
 | Giữ chuột trái + kéo | Di chuyển nhân vật |
-| Nhấp chuột trái (1 lần) | Bong bóng thoại ngẫu nhiên theo ngữ cảnh (kèm giọng nói nếu âm lượng > 0) |
-| Nhấp chuột trái liên tục **5 lần** (mỗi lần cách nhau < 1,2 s) | Thoại đặc biệt **Affinity (Love)** |
-| Nhấn giữ chuột trái **> 1,5 giây** (không kéo) | Thoại **Pledge** của trang phục **mặc định** (bất kể đang mặc bộ nào); nhả chuột không tính là một cú nhấp |
-| Nhấp chuột phải | Menu điều khiển (có mục **Trợ giúp**) |
+| Click chuột trái **1 lần** | Câu thoại ngẫu nhiên theo ngữ cảnh (kèm giọng nói nếu âm lượng > 0) |
+| Click chuột trái **2 / 3 / 4 lần** liên tiếp | `Details` / `Secretary (Touch)` / `Secretary (Special Touch)` |
+| Click chuột trái **5 lần** liên tiếp | Thoại **Affinity** theo điểm tương tác: Stranger (0–49), Friendly (50–99), Like (100–149), Love (từ 150); **Oath Skin luôn nói Love** |
+| Nhấn giữ chuột trái **> 1,5 giây** (không kéo) | Thoại **Pledge** của trang phục **mặc định** (bất kể đang mặc bộ nào); nhả chuột không tính là một cú click |
+| Click vào **hộp quà** trên đầu nhân vật | Mở quà: thoại `Present` (xem mục *Điểm tương tác*) |
+| Nhấn giữ + **kéo Nhẫn Tuyên Thệ** thả vào nhân vật | Nghi thức trao nhẫn (xem mục *Nhẫn Tuyên Thệ*); thả ra ngoài thì nhẫn tự bay về |
+| Click chuột phải | Menu nhanh (7 mục, xem bên dưới); mọi tuỳ chọn khác nằm trong **Cài đặt** |
 | Nhấp chuột giữa / `Esc` / `Alt+F4` | Thoát gọn gàng |
 | `J` / `K` | Trang phục tiếp theo / trước |
 | `T` | Bật/tắt luôn hiển thị trên cùng |
@@ -41,7 +44,7 @@ Phím tắt chỉ hoạt động khi cửa sổ nhân vật đang được chọ
 
 Vùng nền trong suốt của cửa sổ cho chuột xuyên qua; chỉ phần thân nhân vật mới bắt chuột.
 
-### Thoại điều khiển: Hover Mode, khi rảnh, nhấp 5 lần, nhấn giữ
+### Thoại điều khiển
 
 Các thoại này dùng chung một hàm `Controller.play_voice_category(tên_mục, fallback_to_default, force_default)`:
 tìm mục thoại theo tên (không phân biệt hoa/thường, chấp nhận biến thể như `Starting Mission` ~ `Mission Start`)
@@ -50,50 +53,113 @@ trong **trang phục đang mặc**; thiếu mục đó (hoặc mục đó không
 
 | Sự kiện | Mục thoại |
 |---|---|
-| Bật Hover Mode | `Start mission` / `Starting mission` |
-| Tắt Hover Mode | `Return from mission` |
-| Nhấp chuột trái liên tiếp 5 lần | `Affinity (Love)` |
+| Bật Hover Mode / bắt đầu Focus Mode | `Start mission` / `Starting mission` |
+| Tắt Hover Mode / Focus Mode hết giờ | `Return from mission` |
+| Click 2 / 3 / 4 lần | `Details` / `Secretary (Touch)` / `Secretary (Special Touch)` |
+| Click 5 lần | `Affinity (Stranger / Friendly / Like / Love)` theo điểm |
 | Nhấn giữ chuột trái > 1,5 giây | `Pledge` (luôn của trang phục mặc định) |
+| Mở hộp quà | `Present` (thiếu thì dự phòng `Affinity (Love)`) |
 | Không tương tác trong `idle_voice_interval` giây | Luân phiên `Task` → `Mail` → `Commission` → `Task`... (về `Task` khi đổi nhân vật) |
 
-- **Thoại khi rảnh** mặc định mỗi 300 giây (5 phút). Mọi thao tác (nhấp, kéo, nhấn giữ, đổi trang phục / nhân vật,
-  bật-tắt Hover Mode, đổi cài đặt...) đều đếm lại từ đầu. Chỉnh ở menu **Thoại khi rảnh** hoặc `idle_voice_interval`
-  (giây, `0` = tắt, cho phép 10 – 86400).
+- **Đếm số lần click**: mỗi lần click chờ thêm **350 ms**; có click tiếp thì cộng dồn, hết hạn thì chốt thành cú click
+  1–4 lần; đủ 5 lần thì chốt **ngay** (nên click đơn có độ trễ nhỏ ~0,35 s). Lần click thứ hai của một cú nhấp đúp
+  (`mouseDoubleClickEvent`) được chuyển về cùng luồng xử lý với lần nhấn thường, nên không bị mất nhịp.
+- Mỗi **cú** click liên tiếp (1–5 lần) hoặc lần nhấn giữ Pledge hợp lệ chỉ cộng **+1 điểm** (không phải +N).
+- **Thoại khi rảnh** mặc định mỗi 300 giây (5 phút). Mọi thao tác (click, kéo, nhấn giữ, đổi trang phục / nhân vật,
+  bật-tắt Hover Mode, đổi cài đặt...) đều đếm lại từ đầu. Chỉnh trong **Cài đặt** (ô số + hộp chọn **Phút / Giây**;
+  đổi đơn vị thì số tự quy đổi, ví dụ `300 Giây` ↔ `5 Phút`; tối thiểu 1 phút / 10 giây, `0` = tắt) hoặc
+  `idle_voice_interval` (luôn tính bằng **giây**, `0` = tắt, cho phép 10 – 86400) cùng `idle_voice_unit` (`min` | `sec`,
+  chỉ là đơn vị hiển thị, được nhớ cho lần mở Cài đặt sau). Tạm dừng hoàn toàn trong Focus Mode.
+- **Thông báo hệ thống và lời thoại tách dòng riêng** trong bong bóng: thông báo (cộng điểm thân mật, hộp quà, trao nhẫn,
+  bật/tắt Hover Mode, Focus Mode...) là dòng chữ **nhỏ, nghiêng, màu chàm** nằm trên cùng, ngăn bằng một đường kẻ mảnh với
+  lời thoại của nhân vật ở dưới. Thông báo hộp quà: *"Có quà tặng cho {tên tàu}"*.
 - Tên mục trên Wiki có thể khác dự kiến. Lệnh `python -m src.scraper "Nagato"` có mục *Mục thoại điều khiển* cho
   biết mục nào đã nhận diện được và liệt kê các mục chưa phân loại; nếu thiếu, bổ sung luật ở `src/models.py`
   (`_VOICE_RULES`).
-- Tiếng của lần nhấp thứ 5 không chồng lên tiếng nhấp thường: câu mới luôn ngắt câu cũ, kể cả câu cũ còn đang tải.
+- Tiếng của câu mới luôn ngắt câu cũ (kể cả câu cũ còn đang tải), nên giọng không bao giờ chồng lên nhau.
 
-### Tải trước giọng nói (lần đầu vào một trang phục)
+### Điểm tương tác, bậc Affinity và hộp quà Present
 
-Khi mở nhân vật hoặc chuyển sang một trang phục **lần đầu tiên**, chương trình tự tải nền **toàn bộ** giọng nói của
-trang phục đó và của trang phục mặc định (để làm dự phòng) vào `cache\<Tàu>\audio\`, không làm đơ giao diện.
-Tải xong sẽ ghi dấu mốc `audio\voices_<mã>.json`; các lần sau **bỏ qua hoàn toàn bước tải hàng loạt**.
+- Mỗi nhân vật có **điểm tương tác** riêng (lưu trong `interaction_counts`, khoá theo tên tàu nên đổi trang phục
+  không mất điểm). Chạm mốc **50 / 100 / 150** có thông báo thăng cấp trên bong bóng.
+- **Oath Skin** (trang phục cưới) được nhận diện theo từ khoá `oath` / `wedding` / `誓约` trên tên trang phục, tên
+  phụ và tên nhóm thoại đã ghép được (không cần làm mới cache); đang mặc nó thì click 5 lần luôn ra `Affinity (Love)`.
+- Mỗi **1000 điểm** (1000, 2000, 3000...) một **hộp quà** hiện phía trên đầu nhân vật (bên phải; nhấp nhô 60 FPS).
+  Click vào để mở: nói `Present`. Quà chưa mở được giữ lại trong `pending_gifts`; đã mở chuyển sang
+  `claimed_gifts` nên không bao giờ tặng lại cùng một mốc. Bấm hộp quà không dính tới kéo / nhấn giữ / đếm click.
+- Điểm được ghi vào `config.yaml` **sau 1,5 s** kể từ lần tăng cuối (gộp các lần ghi) và luôn được ghi nốt khi thoát.
+- **Cài đặt → Nhân vật hiện tại** hiện điểm, bậc đang áp dụng, mốc quà kế tiếp và nút **Đặt lại điểm tương tác nhân
+  vật này** (có hộp thoại xác nhận; xoá luôn lịch sử hộp quà của nhân vật đó).
 
-- Dùng một luồng riêng, tải nối tiếp (nghỉ ~0,12 s giữa các file), tra URL theo lô (≤ 40 tên/yêu cầu API).
-- Mỗi bộ thoại chỉ có một tác vụ tại một thời điểm; đổi trang phục liên tục thì tác vụ của trang phục đã bỏ đi tự
-  dừng (file đã tải giữ nguyên, lần sau làm tiếp phần còn thiếu, không tải lại).
-- Mất mạng / bị Wiki chặn (403): dừng, **không** ghi dấu mốc, lần sau thử lại. File nào thiếu thì vẫn được tải
-  theo yêu cầu lúc phát. Wiki thêm câu thoại mới thì dấu mốc tự mất hiệu lực và chỉ tải phần mới.
-- `audio_volume: 0` thì không tải file âm thanh nào. Khi thoát, hàng đợi bị huỷ và các luồng nền dừng gọn.
+### Nhẫn Tuyên Thệ (Promise Ring)
 
-### Trợ giúp
+Khi đạt **150 điểm** (bậc Love) trên **trang phục thường**, một **chiếc nhẫn** (vàng ánh bạc, đính kim cương, lấp lánh) hiện
+phía trên đầu nhân vật, **lệch trái**; hộp quà (nếu có) lệch phải nên hai biểu tượng không chồng lên nhau.
 
-Menu chuột phải (hoặc icon khay) → **Trợ giúp** mở cửa sổ hướng dẫn: các thao tác chuột, phím tắt Hover Mode
-(hiển thị đúng phím đang cấu hình), thoại khi rảnh... Cửa sổ luôn nổi lên trên, chỉ mở một cửa sổ duy nhất,
-đóng nó **không** thoát ứng dụng.
+- **Điều kiện hiện** (phải đủ cả ba, hàm `Controller.should_show_oath_ring`): điểm ≥ 150 · nhân vật chưa nằm trong
+  `oathed_characters` · trang phục đang mặc **không** phải Oath Skin. Đổi sang Oath Skin thì nhẫn ẩn ngay; về trang phục
+  thường (mà chưa trao) thì hiện lại.
+- **Kéo thả**: nhấn giữ nhẫn rồi kéo; nhẫn đi theo con trỏ (kèm vài hạt sáng bay theo đuôi). Trong lúc cầm nhẫn: cửa sổ
+  nhân vật **không** bị kéo, bộ đếm nhấn giữ 1,5 s (Pledge) **không** chạy, và **không** cộng vào chuỗi click 1–5 hay điểm
+  tương tác. Thả **trúng khung nhân vật** → nghi thức; thả **ra ngoài** → nhẫn bay về ô neo mượt mà (ease-out, ~0,28 s). Nhẫn
+  bị kẹp trong khung cửa sổ khi kéo ra xa (nhìn thấy được), nhưng chỉ thả *trúng nhân vật* mới tính. Hover Mode bật thì nhẫn
+  xuyên chuột như mọi thứ khác; bật giữa lúc đang kéo sẽ huỷ thao tác và nhẫn bay về.
+- **Nghi thức** (tối thiểu ~3,8 giây, **kéo dài cho tới khi câu thoại Pledge chạy hết**): ngay lúc thả nhẫn trúng nhân vật, một **vầng hào quang vàng – hồng** lan tỏa mềm từ tâm
+  nhân vật trong 0,8 giây đầu; **55 – 75 cánh hoa anh đào** (cỡ 12 – 24 px, vẽ bằng đường cong Bezier có khía ở đầu cánh,
+  gradient hồng phấn – trắng – hồng đào đậm, viền sáng, xoay và **lật 3D** khi rơi) bắn tỏa lên rồi chao lượn rơi chậm,
+  cùng **30 – 40 hạt sáng lấp lánh** và vài trái tim (mô phỏng hạt `particles.py` tính theo thời gian thực, tối đa 260
+  hạt, vẽ trên vòng lặp 60 FPS và nhân cùng độ mờ của cửa sổ). Phần mở màn 3,8 giây giữ nguyên; nếu giọng nói còn dài
+  hơn thì mưa cánh hoa và hạt sáng **nhẹ hơn** tiếp tục rơi cho tới lúc giọng hết rồi tắt êm trong chưa đầy 1 giây
+  (giọng ngắn hơn 3,8 giây thì hiệu ứng vẫn đủ 3,8 giây). **Bong bóng thoại cũng ở lại** tới khi giọng hết (rồi tắt sau
+  1 giây) thay vì tắt theo hẹn giờ chữ. Độ dài giọng chỉ biết sau khi tải + giải mã xong nên lúc đầu giữ với chốt chặn
+  30 giây, rồi hẹn lại theo độ dài thật; không có tiếng (tắt âm lượng, câu không có file giọng, lỗi tải / loa) thì chạy
+  theo nhịp mặc định; bấm nhân vật / có câu thoại mới chen vào thì thôi giữ ngay;
+  nhân vật nói **`Pledge`** (luôn lấy từ trang phục mặc định) kèm thông báo *"Đã trao Nhẫn Tuyên Thệ cho …!"*; tên nhân vật
+  được ghi **ngay** vào `oathed_characters` trong `config.yaml` (không chờ hẹn giờ) và nhẫn **ẩn vĩnh viễn**.
+- **Gắn với tên nhân vật**, không gắn với trang phục: đã trao nhẫn thì đổi sang bất kỳ trang phục nào vẫn là đã kết hôn.
+- **Mở khóa thoại sau kết hôn**: nếu Wiki có mục thoại dành riêng cho nhân vật đã kết hôn (tên chứa `oath` / `vow` /
+  `married` / `wedding`, ví dụ `Affinity (Love) (Oath)`), các mục đó **bị ẩn trước khi trao nhẫn** và được mở khóa sau đó
+  (hoặc khi đang mặc Oath Skin), nên click 5 lần sẽ nghe đầy đủ. `Pledge` không bao giờ bị khóa. Wiki không có mục nào như
+  vậy thì không có gì bị khóa. Kiểm chứng bằng `python -m src.scraper "<Tàu>"` (mục *Nghi thức trao nhẫn*).
+- **Cài đặt → Nhân vật hiện tại** có dòng *Trạng thái Tuyên thệ*: *Chưa trao nhẫn* / *Đã trao nhẫn 💍* / *Đang mặc Oath Skin*.
+  Nút **Đặt lại điểm tương tác nhân vật này** giờ xoá cả điểm, lịch sử hộp quà **và gỡ nhân vật khỏi `oathed_characters`**
+  để trải nghiệm lại nghi thức (nhẫn hiện lại khi đủ 150 điểm). Cũng có thể xoá tên khỏi danh sách trong `config.yaml`.
+
+### Focus Mode
+
+Menu → **Focus Mode...** → nhập giờ : phút : giây (tối đa 23:59:59) → **Bắt đầu**. Nhân vật tự bật **Hover Mode**, hiện
+khung **⏳ đếm ngược** phía trên đầu (và trên tooltip icon khay), nói `Start mission`. Trong lúc đó phím tắt Hover bị
+**khóa** (bấm sẽ nháy viền khung đếm ngược; công tắc Hover trong Cài đặt bị vô hiệu hóa) và thoại khi rảnh tạm dừng.
+Hết giờ: tự tắt Hover Mode, nói `Return from mission` kèm thông báo hoàn thành. Muốn dừng sớm: chuột phải vào **icon khay
+hệ thống** → **Hủy Focus Mode** (có hỏi xác nhận). Thời gian tính theo đồng hồ đơn điệu nên không bị lệch; máy ngủ rồi
+dậy thì hết giờ ngay. Cần có icon khay (nếu không sẽ không bắt đầu được vì không còn cách huỷ).
+
+### Cài đặt
+
+Menu → **Cài đặt...** (cửa sổ duy nhất, luôn nổi lên trên, đóng không thoát ứng dụng). Các công tắc (luôn trên cùng /
+lơ lửng / lật ngang / Hover Mode), ngôn ngữ và nút ghi phím áp dụng ngay. Các **ô số** — kích thước **20–300 %**, độ
+trong suốt **10–100 %**, âm lượng **0–100** (đổi cả khi câu thoại đang phát) và thoại khi rảnh — được áp dụng khi bấm
+**Áp dụng** hoặc nhấn **`Enter`**: ghi ngay vào `config.yaml` và cập nhật nhân vật / âm thanh tức thì, nhưng **không đóng
+cửa sổ**. Cửa sổ chỉ đóng bằng nút **Đóng**, nút **X** hoặc `Esc` (chỉnh dở mà chưa Áp dụng thì bị bỏ). Ngoài ra còn có
+ngôn ngữ, mở Hướng dẫn và khung trạng thái nhân vật.
 
 ### Trang phục, độ trong suốt, Hover Mode
 
 - **Nhớ trang phục**: đổi trang phục (hoặc thoát) là tên trang phục được ghi vào `skin_name`; lần mở sau tự mặc
   lại đúng bộ đó. Tên không còn tồn tại hoặc ảnh không tải được thì quay về trang phục mặc định.
-- **Độ trong suốt**: menu chuột phải → *Độ trong suốt* (100 / 80 / 60 / 40 / 20 %) hoặc sửa `opacity` trong
-  `config.yaml` (0.1 – 1.0). Chỉ nhân vật mờ đi, bong bóng thoại vẫn rõ chữ.
+- **Độ trong suốt**: **Cài đặt** (10 – 100 %) hoặc `opacity` trong `config.yaml` (0.1 – 1.0). Áp cho nhân vật, hộp quà
+  và khung đếm ngược; bong bóng thoại vẫn rõ chữ.
 - **Hover Mode** (`F12` mặc định): chuột **xuyên qua** nhân vật xuống ứng dụng bên dưới, không kéo / nhấp /
-  mở menu được. Bật/tắt bằng phím tắt toàn cục ở bất kỳ ứng dụng nào, hoặc mục *Chế độ Hover* trong menu ở
-  icon khay hệ thống. Luôn khởi động ở trạng thái TẮT. Đổi phím bằng `hover_hotkey` (ví dụ `Ctrl+Alt+H`,
-  `Shift+F9`; phím chữ/số phải đi kèm Ctrl/Alt/Shift/Win). **Lưu ý**: phím tắt toàn cục bị chiếm ở *mọi* ứng dụng
-  khi chương trình chạy (F12 mặc định sẽ mất tác dụng với DevTools của trình duyệt) – nếu vướng thì đổi phím khác.
+  mở menu được. Bật/tắt bằng phím tắt toàn cục ở bất kỳ ứng dụng nào, hoặc công tắc trong **Cài đặt**. Luôn khởi động
+  ở trạng thái TẮT. Đổi phím trong **Cài đặt** bằng nút ghi phím: nhấn một **phím đơn** (F1–F24, chữ, số, Insert,
+  Delete, Home...), một **tổ hợp** (Ctrl/Alt/Shift/Win + phím) hoặc một **nút chuột** (**giữa / Mouse 4 / Mouse 5**;
+  chuột trái / phải không gán được; `Esc` đứng một mình = huỷ). Cũng có thể sửa `hover_hotkey`, lưu theo định dạng có
+  tiền tố tách bạch bàn phím và chuột: `key:F12`, `key:Ctrl+Alt+H`, `mouse:middle`, `mouse:x1` (Mouse 4), `mouse:x2`
+  (Mouse 5); cấu hình cũ không tiền tố (`F12`, `Mouse 4`...) vẫn đọc được và được chuẩn hoá khi lưu. **Lưu ý**:
+  *phím bàn phím* được gán bị chiếm ở mọi ứng dụng khi chương trình chạy (phím chữ đứng một mình sẽ không gõ được; F12
+  sẽ mất tác dụng với DevTools của trình duyệt). *Nút chuột* thì chỉ được **lắng nghe, không bao giờ bị chặn** — nó vẫn
+  hoạt động bình thường ở ứng dụng khác (ví dụ Mouse 4 vẫn là *Back*). Giao diện có ghi chú; nếu vướng hoặc phím đã bị
+  ứng dụng khác chiếm thì đổi phím khác, phím cũ được giữ nguyên.
 
 ## Thoại riêng theo trang phục
 
@@ -101,7 +167,7 @@ Nhiều trang phục có bộ thoại và giọng nói riêng (mục riêng trê
 trang phục với mục thoại của nó rồi:
 
 - **Nhấp chuột**: chỉ lấy câu thoại của trang phục đang mặc (Idle / Touch / Details), **không trộn** với trang phục
-  mặc định. (Nhấp dồn 5 lần giờ phát "Affinity (Love)" thay cho "Special Touch" trước đây.)
+  mặc định. (Click 5 lần giờ phát thoại "Affinity" theo điểm tương tác; "Special Touch" thuộc cú click 4 lần.)
 - **Đổi trang phục (`J`/`K`/menu)**: hiện "Đã đổi sang trang phục: …", khoảng 1 giây sau tự nói câu giới thiệu bộ đồ
   (ưu tiên Acquisition → Login → Self Introduction → Ship Description) kèm giọng nói. Bấm đổi liên tiếp thì chỉ
   trang phục cuối cùng nói. Tắt bằng `skin_voice: false` trong `config.yaml`.
@@ -131,10 +197,10 @@ liệt kê mục thoại chưa ghép được. Mục ghép bằng phỏng đoán
 
 ## Menu chuột phải & icon khay hệ thống (dùng chung một menu)
 
-Chọn nhân vật... · Trang phục tiếp theo [J] · Trang phục trước [K] · ☑ Luôn hiển thị trên cùng [T] ·
-☑ Hiệu ứng lơ lửng [F] · ☑ Lật ngang nhân vật [S] · ☑ Chế độ Hover [F12] · Độ trong suốt ▸ ·
-Thoại khi rảnh ▸ Tắt / 1 / 5 / 15 / 30 phút / 1 giờ · Ngôn ngữ ▸ Tiếng Việt / English ·
-Mở thư mục dữ liệu · **Trợ giúp** · Thoát
+Chọn nhân vật... · Trang phục tiếp theo [J] · Trang phục trước [K] · **Focus Mode...** (↔ **Hủy Focus Mode** khi đang chạy) ·
+Mở thư mục dữ liệu · **Cài đặt...** · Thoát
+
+(Các công tắc luôn trên cùng [T] / lơ lửng [F] / lật ngang [S] vẫn dùng được bằng phím tắt và nằm trong Cài đặt.)
 
 ## `config.yaml` (đặt cạnh file .exe, UTF-8)
 
@@ -142,15 +208,21 @@ Mở thư mục dữ liệu · **Trợ giúp** · Thoát
 ship_name: Nagato         # tên tàu trên Wiki: Enterprise, Belfast, New Jersey, ...
 skin_name: ''             # trang phục đang mặc (tự ghi khi đổi/thoát); trống = mặc định
 language: vi              # vi | en
-scale: 1                  # 1.0 ≈ cao 600 px (0.2 – 2.0)
+scale: 1                  # 1.0 ≈ cao 600 px (0.2 – 3.0, tức 20% – 300%)
 floating: true
 always_on_top: true
 audio_volume: 50          # 0 = tắt tiếng (và không tải file âm thanh)
 skin_voice: true          # tự nói câu thoại riêng của trang phục khi đổi trang phục
 flipped: false
 opacity: 1                # độ trong suốt của nhân vật (0.1 – 1.0)
-hover_hotkey: F12         # phím tắt TOÀN CỤC bật/tắt Hover Mode
+hover_hotkey: key:F12    # phím / nút chuột TOÀN CỤC bật/tắt Hover Mode: key:F12, key:Ctrl+Alt+H, mouse:middle, mouse:x1, mouse:x2
 idle_voice_interval: 300  # giây không tương tác trước khi tự nói Task/Mail/Commission (0 = tắt)
+idle_voice_unit: min      # đơn vị hiển thị trong Cài đặt: min (Phút) | sec (Giây) — giá trị thật luôn tính bằng giây
+interaction_counts: {}    # điểm tương tác từng nhân vật (chương trình tự ghi)
+pending_gifts: {}         # mốc hộp quà đang chờ mở, ví dụ  Nagato: [1000]
+claimed_gifts: {}         # mốc hộp quà đã mở
+oathed_characters: []     # các nhân vật đã được trao Nhẫn Tuyên Thệ (theo tên tàu)
+focus_last_seconds: 1500  # thời lượng Focus Mode nhập gần nhất
 ```
 
 **Lưu file là áp dụng ngay** (chương trình theo dõi file bằng `QFileSystemWatcher`, không polling).
@@ -195,17 +267,25 @@ src/
   cache.py                 cache ổ cứng + thu nhỏ ảnh bằng Pillow + tải trước trọn bộ giọng nói (dấu mốc)
   audio.py                 phát giọng nói bằng miniaudio
   workers.py               tác vụ nền (QThreadPool): hàng đợi chính 2 luồng, hàng đợi tải giọng nói 1 luồng, chống trùng key
-  overlay.py               cửa sổ nhân vật (không viền, trong suốt, kéo thả, phím tắt, lơ lửng, độ mờ, Hover Mode)
+  overlay.py               cửa sổ nhân vật (không viền, trong suốt, kéo thả, lơ lửng 60 FPS dưới-pixel, độ mờ, Hover Mode, hộp quà, khung đếm ngược)
+  overlay_layout.py        hình học thuần của cửa sổ: các hàng biểu tượng / đếm ngược xếp dọc phía trên đầu, không đè nhau
+  overlay_fx.py            hàm vẽ bằng QPainter: hộp quà, nhẫn, khung đếm ngược, hạt
+  affinity.py              điểm tương tác, bậc Stranger/Friendly/Like/Love, mốc quà, trạng thái tuyên thệ (thuần tính toán)
+  particles.py             mô phỏng hạt cánh hoa / trái tim / tia sáng cho nghi thức trao nhẫn (thuần tính toán)
+  timeutil.py              tiện ích thời gian Focus Mode
   bubble.py                bong bóng thoại
   tray_menu.py             menu chuột phải + icon khay
   help_dialog.py           cửa sổ Trợ giúp
+  settings_dialog.py       cửa sổ Cài đặt + nút ghi phím / nút chuột (KeyBindButton)
+  focus_dialog.py          hộp thoại đặt thời gian Focus Mode
   controller.py            nối mọi thứ lại
-  keyspec.py               đọc chuỗi phím tắt ("F12", "Ctrl+Alt+H") -> mã Windows (thuần Python)
+  keyspec.py               đọc chuỗi phím tắt ("key:F12", "mouse:x1"; nhận cả "F12", "Mouse 4") -> mã Windows (thuần Python)
   icons.py, winutil.py     icon vẽ bằng code; "luôn trên cùng", xuyên chuột, phím tắt toàn cục (user32)
 tools/make_icon.py         sinh assets/icon.ico
 tools/measure_resources.py đo RAM/CPU bằng psutil
 tools/diagnose_wiki.py     chẩn đoán lỗi truy cập Wiki (403...)
-tests/                     kiểm thử ngoại tuyến (scraper, luồng tải, config, locales, nhận diện thoại, tải trước giọng nói)
+tests/                     kiểm thử ngoại tuyến (scraper, luồng tải, config, locales, nhận diện thoại, tải trước giọng nói, hạt nghi thức);
+                           test_ui_qt.py kiểm thử giao diện Qt không cần màn hình (`QT_QPA_PLATFORM=offscreen`; tự bỏ qua nếu thiếu PySide6)
 ```
 
 ## Cách lấy dữ liệu từ Wiki
@@ -240,7 +320,7 @@ trong `src/scraper.py` (`parse_quotes`, `parse_skins`).
 |---|---|
 | RAM < 1 GB (mục tiêu 80–200 MB) | PySide6 gốc (không Electron/Chromium); chỉ giữ **một** pixmap trang phục đang hiển thị, đổi trang phục là giải phóng pixmap cũ + `gc.collect()`; nhập muộn `httpx`/`bs4`/`PIL`/`miniaudio` |
 | Ảnh lớn | Ảnh Wiki (2000+ px) được cắt viền trong suốt và thu nhỏ ≤ 800 px bằng Pillow **trước** khi vào cache/giao diện |
-| CPU ≈ 0 khi nghỉ | Hoàn toàn hướng sự kiện; chỉ có một timer 33 ms (30 FPS) khi bật lơ lửng, tắt hẳn khi tắt; cửa sổ chỉ di chuyển khi đổi pixel; thiết bị âm thanh chỉ mở lúc phát |
+| CPU ≈ 0 khi nghỉ | Hoàn toàn hướng sự kiện; chỉ có một timer 16 ms (~60 FPS) khi có thứ đang chuyển động (lơ lửng, hộp quà nhấp nhô, viền đếm ngược nháy) và tắt hẳn khi không còn; nhân vật lơ lửng bằng cách vẽ ở toạ độ **dưới-pixel** (`painter.translate(0.0, dy)` + lọc song tuyến tính) với `dy` tính từ `perf_counter` ngay lúc vẽ, cửa sổ đứng yên với đệm trong suốt ±16 px (không bao giờ `move()` khi lơ lửng), ảnh scale sẵn một lần; thiết bị âm thanh chỉ mở lúc phát |
 | Không đơ giao diện | Mạng + đọc/ghi file chạy trên luồng nền; kết quả cũ (do đổi nhân vật nhanh) bị bỏ qua; tải trước giọng nói chạy ở luồng riêng nên không làm chậm việc đổi trang phục |
 | .exe gọn | `PySide6-Essentials`, `.spec` loại QtWebEngine/Qt3D/QtQuick/QtQml/matplotlib/numpy/scipy/pandas… và DLL OpenGL mềm |
 

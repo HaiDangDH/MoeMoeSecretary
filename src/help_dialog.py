@@ -5,7 +5,7 @@
 - Đóng cửa sổ chỉ ẩn nó đi, không thoát ứng dụng (``WA_QuitOnClose`` tắt; ``app.py`` cũng đã
   đặt ``setQuitOnLastWindowClosed(False)`` vì còn icon khay hệ thống).
 - Nội dung do ``refresh()`` dựng lại từ ``locales`` nên luôn khớp ngôn ngữ, phím tắt Hover Mode và
-  thời gian "rảnh" hiện hành trong config.
+  thời gian "rảnh" hiện hành trong config; dòng "click nhiều lần" hiển thị đúng khoảng chờ giữa các lần click.
 """
 from __future__ import annotations
 
@@ -62,11 +62,15 @@ class HelpDialog(QDialog):
         )
         items = [
             (tr("help.click.t"), tr("help.click.d")),
-            (tr("help.love.t"), tr("help.love.d", gap=f"{click_gap:g}")),
+            (tr("help.multi.t"), tr("help.multi.d", gap=f"{click_gap:g}")),
+            (tr("help.love.t"), tr("help.love.d")),
             (tr("help.hold.t"), tr("help.hold.d")),
             (tr("help.drag.t"), tr("help.drag.d")),
+            (tr("help.gift.t"), tr("help.gift.d")),
+            (tr("help.ring.t"), tr("help.ring.d")),
             (tr("help.right.t"), tr("help.right.d")),
             (tr("help.hover.t", hotkey=html.escape(hotkey)), tr("help.hover.d")),
+            (tr("help.focus.t"), tr("help.focus.d")),
             (tr("help.idle.t"), idle_desc),
             (tr("help.keys.t"), tr("help.keys.d")),
         ]

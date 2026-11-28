@@ -70,6 +70,14 @@ VOICE_MAIL = ("Mail",)
 VOICE_COMMISSION = ("Commission",)
 VOICE_LOVE = ("Affinity (Love)",)
 VOICE_PLEDGE = ("Pledge",)
+# Đa nhấp chuột (2 / 3 / 4 lần) và bốn bậc thân mật (5 lần), hộp quà
+VOICE_DETAILS = ("Details",)
+VOICE_TOUCH = ("Secretary (Touch)",)
+VOICE_SPECIAL_TOUCH = ("Secretary (Special Touch)",)
+VOICE_AFFINITY_STRANGER = ("Affinity (Stranger)",)
+VOICE_AFFINITY_FRIENDLY = ("Affinity (Friendly)",)
+VOICE_AFFINITY_LIKE = ("Affinity (Like)",)  # một số bản Wiki ghi "Crush": cùng một bậc
+VOICE_PRESENT = ("Present", "Gift")
 
 
 def _has(n: str, *parts: str) -> bool:
@@ -91,6 +99,14 @@ _VOICE_RULES: dict[str, Callable[[str], bool]] = {
     "commission": lambda n: "commission" in n,  # "Commission", "Commission Complete"
     "affinity_love": lambda n: "love" in n and (n == "love" or _has_any(n, "affinity", "affection")),
     "pledge": lambda n: "pledge" in n or n in ("oath", "vow"),
+    "details": lambda n: n in ("details", "detail"),
+    # "Secretary (Special Touch)" phải đứng TRƯỚC "Secretary (Touch)" vì cả hai cùng chứa chữ "touch"
+    "special_touch": lambda n: re.fullmatch(r"(secretary)?specialtouch\d*", n) is not None,
+    "secretary_touch": lambda n: re.fullmatch(r"(secretary)?touch\d*", n) is not None,
+    "affinity_stranger": lambda n: "stranger" in n and (n == "stranger" or _has_any(n, "affinity", "affection")),
+    "affinity_friendly": lambda n: "friendly" in n and (n == "friendly" or _has_any(n, "affinity", "affection")),
+    "affinity_like": lambda n: _has_any(n, "like", "crush") and _has_any(n, "affinity", "affection"),
+    "present": lambda n: n.startswith(("present", "gift")),
 }
 
 
@@ -122,3 +138,38 @@ def voice_matches(event: str, names: Iterable[str]) -> bool:
         return True
     category = voice_category(event)
     return category is not None and category in {voice_category(x) for x in names}
+
+
+# ======================================================================
+# Trang phục cưới (Oath Skin)
+# ======================================================================
+# Wiki Azur Lane: trang phục "Wedding" chính là trang phục thề ước "Oath" (cùng quy ước với skinmatch).
+# Dữ liệu cache cũ không có cờ riêng nên nhận diện theo TỪ KHOÁ trên mọi tên liên quan: tên trang phục
+# (nhãn tab / tên file ảnh), tên phụ (chú thích "(Oath Skin)"...) và tên nhóm câu thoại đã ghép được.
+_OATH_WORDS = ("oath", "wedding", "誓约", "誓約")
+
+
+def is_oath_text(text: str | None) -> bool:
+    n = norm(text or "")
+    return any(word in n for word in _OATH_WORDS)
+
+
+def is_oath_skin(name: str, aliases: Iterable[str] = (), group: str | None = None) -> bool:
+    """Trang phục này có phải trang phục cưới (Oath Skin) không?"""
+    return is_oath_text(name) or is_oath_text(group) or any(is_oath_text(a) for a in aliases)
+
+
+# ======================================================================
+# Lời thoại "sau khi kết hôn"
+# ======================================================================
+_POST_OATH_WORDS = ("oath", "vow", "marri", "wedding", "spouse")
+
+
+def is_post_oath_event(event: str) -> bool:
+    """Mục thoại chỉ dành cho nhân vật ĐÃ được trao nhẫn (ví dụ "Affinity (Love) (Oath)", "After Oath").
+
+    Mục "Pledge" / "Oath" / "Vow" đứng riêng là chính lời tuyên thệ - nói NGAY lúc trao nhẫn - nên KHÔNG bị khoá.
+    Wiki có thể không có mục nào như vậy: khi đó hàm này luôn trả False và không có gì bị khoá.
+    """
+    n = norm(event)
+    return bool(n) and any(word in n for word in _POST_OATH_WORDS) and voice_category(event) != "pledge"

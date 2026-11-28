@@ -20,7 +20,17 @@ from urllib.parse import quote, unquote, urljoin, urlparse
 from bs4 import BeautifulSoup, FeatureNotFound, Tag
 
 from .errors import AccessBlocked, NetworkError, ScraperError, ShipNotFound  # noqa: F401 (re-export)
-from .models import VOICE_KEYS, Quote, ShipData, Skin, is_default_name, norm, voice_category
+from .models import (
+    VOICE_KEYS,
+    Quote,
+    ShipData,
+    Skin,
+    is_default_name,
+    is_oath_skin,
+    is_post_oath_event,
+    norm,
+    voice_category,
+)
 
 log = logging.getLogger(__name__)
 
@@ -688,6 +698,19 @@ def describe_voice_categories(quotes: list[Quote]) -> list[str]:
     return lines
 
 
+def describe_oath(ship: ShipData) -> list[str]:
+    """Trang phục nào được coi là cưới (Oath Skin) và có mục thoại "sau kết hôn" nào không (để kiểm chứng
+    quy tắc nhận diện trong ``models.is_oath_skin`` / ``models.is_post_oath_event`` với dữ liệu Wiki thật)."""
+    oath = [s.name for s in ship.skins if is_oath_skin(s.name, s.aliases)]
+    groups = sorted({q.skin for q in ship.quotes if is_oath_skin("", (), q.skin)})
+    post = sorted({q.event for q in ship.quotes if is_post_oath_event(q.event)})
+    return [
+        "    Trang phục cưới (Oath Skin): " + (", ".join(oath) if oath else "(không có theo tên trang phục)"),
+        "    Nhóm thoại cưới           : " + (", ".join(groups) if groups else "(không có)"),
+        "    Mục thoại sau kết hôn     : " + (", ".join(post) if post else "(không có: mọi câu thoại luôn khả dụng)"),
+    ]
+
+
 def _main(argv: list[str]) -> int:
     import json
 
@@ -724,6 +747,8 @@ def _main(argv: list[str]) -> int:
     print("\n".join(describe_mapping(ship.skins, ship.quotes)))
     print("  Mục thoại điều khiển (Hover / thoại khi rảnh / click 5 lần / nhấn giữ):")
     print("\n".join(describe_voice_categories(ship.quotes)))
+    print("  Nghi thức trao nhẫn (Nhẫn Tuyên Thệ):")
+    print("\n".join(describe_oath(ship)))
     print(json.dumps([q.__dict__ for q in ship.quotes[:3]], ensure_ascii=False, indent=2))
     return 0
 

@@ -11,7 +11,7 @@ skin_name: ''
 # Ngôn ngữ giao diện: vi (Tiếng Việt) hoặc en (English)
 language: vi
 
-# Tỷ lệ kích thước nhân vật. 1.0 = cao khoảng 600 px (cho phép 0.2 - 2.0)
+# Tỷ lệ kích thước nhân vật. 1.0 = cao khoảng 600 px (cho phép 0.2 - 3.0, tức 20% - 300%)
 scale: 1
 
 # Hiệu ứng lơ lửng nhẹ nhàng (true / false)
@@ -32,12 +32,35 @@ flipped: false
 # Độ trong suốt của nhân vật: 1.0 = rõ nét hoàn toàn, 0.1 = gần như vô hình (cho phép 0.1 - 1.0)
 opacity: 1
 
-# Phím tắt TOÀN CỤC bật/tắt Hover Mode (chuột xuyên qua nhân vật, không kéo/nhấp/mở menu được).
-# Ví dụ: F12, Pause, Ctrl+Alt+H, Shift+F9. Phím chữ/số phải đi kèm Ctrl/Alt/Shift/Win.
-# Phím này bị chiếm ở MỌI ứng dụng khi chương trình đang chạy; nếu trùng với ứng dụng khác
-# thì đổi sang tổ hợp khác.
-hover_hotkey: F12
+# Phím / nút chuột TOÀN CỤC bật/tắt Hover Mode (chuột xuyên qua nhân vật, không kéo/nhấp/mở menu được).
+# Nên đặt trong cửa sổ Cài đặt (nút ghi phím). Định dạng có tiền tố để phân biệt rõ loại đầu vào:
+#   Bàn phím: key:F12, key:Pause, key:Ctrl+Alt+H
+#   Chuột:    mouse:middle (nút giữa), mouse:x1 (Mouse 4), mouse:x2 (Mouse 5)
+# Chuột trái / phải KHÔNG bao giờ được gán. Cấu hình cũ không tiền tố (F12, Mouse 4...) vẫn đọc được.
+# Phím bàn phím bị chiếm ở MỌI ứng dụng khi chương trình đang chạy (phím chữ đứng một mình sẽ
+# không gõ được nữa). Nút chuột chỉ được LẮNG NGHE: vẫn hoạt động bình thường ở ứng dụng khác.
+hover_hotkey: key:F12
 
 # Thoại tự động khi KHÔNG tương tác: sau ngần này GIÂY nhân vật tự nói lần lượt
 # Task -> Mail -> Commission rồi lặp lại. 300 = 5 phút; 0 = tắt. Cho phép 10 - 86400.
 idle_voice_interval: 300
+
+# Đơn vị hiển thị của ô trên trong cửa sổ Cài đặt: min (Phút) hoặc sec (Giây).
+# Chỉ ảnh hưởng cách hiển thị; giá trị thật luôn tính bằng giây ở dòng trên.
+idle_voice_unit: min
+
+# ---- Dữ liệu do chương trình tự ghi (không cần sửa tay) -------------------------------
+# Điểm tương tác của từng nhân vật (mỗi lần nhấp / nhấn giữ hợp lệ +1). Dùng để chọn bậc thoại
+# Affinity (Stranger / Friendly / Like / Love) và mở hộp quà ở mỗi mốc 1000 điểm.
+interaction_counts: {}
+
+# Các mốc hộp quà đang chờ mở / đã mở của từng nhân vật
+pending_gifts: {}
+claimed_gifts: {}
+
+# Các nhân vật đã được trao Nhẫn Tuyên Thệ (gắn với TÊN nhân vật, đổi trang phục không mất).
+# Xoá một tên khỏi danh sách (hoặc dùng nút "Đặt lại" trong Cài đặt) để trao nhẫn lại.
+oathed_characters: []
+
+# Focus Mode: thời lượng đặt gần nhất, tính bằng giây (1 - 86399)
+focus_last_seconds: 1500

@@ -130,12 +130,24 @@ _STRINGS: dict[str, dict[str, str]] = {
         "vi": "Tương tác cơ bản: nhân vật nói một câu thoại ngẫu nhiên.",
         "en": "Basic interaction: the character says a random line.",
     },
-    "help.love.t": {"vi": "Click chuột trái liên tục 5 lần", "en": "Left click 5 times in a row"},
+    "help.multi.t": {"vi": "Click chuột trái 2 / 3 / 4 lần liên tiếp", "en": "Left click 2 / 3 / 4 times in a row"},
+    "help.multi.d": {
+        "vi": "Các lần click phải cách nhau dưới {gap} giây (chương trình chờ một nhịp để biết bạn click mấy lần). "
+        "<b>2 lần</b>: thoại <b>Details</b>; <b>3 lần</b>: <b>Secretary (Touch)</b>; "
+        "<b>4 lần</b>: <b>Secretary (Special Touch)</b>.",
+        "en": "Clicks must be less than {gap} s apart (the app waits a beat to count them). "
+        "<b>2 clicks</b>: <b>Details</b>; <b>3 clicks</b>: <b>Secretary (Touch)</b>; "
+        "<b>4 clicks</b>: <b>Secretary (Special Touch)</b>.",
+    },
+    "help.love.t": {"vi": "Click chuột trái 5 lần liên tiếp", "en": "Left click 5 times in a row"},
     "help.love.d": {
-        "vi": "Kích hoạt lời thoại đặc biệt <b>Affinity (Love)</b>. Các lần click phải cách nhau dưới "
-        "{gap} giây, nếu không bộ đếm quay về 0.",
-        "en": "Triggers the special <b>Affinity (Love)</b> line. Clicks must be less than {gap} seconds "
-        "apart, otherwise the counter resets.",
+        "vi": "Thoại <b>Affinity</b> theo điểm tương tác của nhân vật (mỗi lần click / nhấn giữ hợp lệ +1 điểm): "
+        "<b>Stranger</b> 0 - 49, <b>Friendly</b> 50 - 99, <b>Like</b> 100 - 149, <b>Love</b> từ 150. "
+        "Khi đang mặc <b>trang phục cưới (Oath Skin)</b> nhân vật luôn nói <b>Love</b>. Chạm mốc 50 / 100 / 150 sẽ có thông báo.",
+        "en": "The <b>Affinity</b> line for the character's points (each valid click / hold gives +1): "
+        "<b>Stranger</b> 0 - 49, <b>Friendly</b> 50 - 99, <b>Like</b> 100 - 149, <b>Love</b> 150+. "
+        "While wearing the <b>wedding skin (Oath Skin)</b> the character always says <b>Love</b>. "
+        "Reaching 50 / 100 / 150 shows a notification.",
     },
     "help.hold.t": {"vi": "Nhấn giữ chuột trái (> 1.5 giây)", "en": "Press and hold left button (> 1.5 s)"},
     "help.hold.d": {
@@ -149,38 +161,68 @@ _STRINGS: dict[str, dict[str, str]] = {
         "vi": "Kéo thả để đổi vị trí hiển thị của nhân vật trên màn hình.",
         "en": "Drag to move the character around the screen.",
     },
+    "help.gift.t": {"vi": "Hộp quà Present", "en": "Present box"},
+    "help.gift.d": {
+        "vi": "Mỗi <b>1000 điểm</b> tương tác (1000, 2000, 3000...) một hộp quà xuất hiện phía trên nhân vật. "
+        "Click vào hộp quà để mở: nhân vật nói thoại <b>Present</b>. Hộp quà chưa mở được giữ lại cho tới khi bạn mở.",
+        "en": "Every <b>1000 points</b> (1000, 2000, 3000...) a gift box appears above the character. "
+        "Click it to open: the character says the <b>Present</b> line. Unopened gifts are kept until you open them.",
+    },
+    "help.ring.t": {"vi": "Nhẫn Tuyên Thệ (Promise Ring)", "en": "Promise Ring"},
+    "help.ring.d": {
+        "vi": "Khi đạt <b>150 điểm thân mật (Love)</b> trên trang phục thường, <b>nhấn giữ và kéo biểu tượng Nhẫn "
+        "Tuyên Thệ</b> (hiện phía trên đầu, bên trái hộp quà) <b>thả vào nhân vật</b> để thực hiện nghi thức trao nhẫn: "
+        "hiệu ứng cánh hoa, nhân vật nói <b>Pledge</b>. Thả ra ngoài nhân vật thì nhẫn tự bay về. Nhẫn chỉ trao một lần "
+        "cho mỗi nhân vật (giữ nguyên khi đổi trang phục) và không hiện khi đang mặc Oath Skin. Muốn trải nghiệm lại: "
+        "<b>Cài đặt</b> &rarr; Đặt lại điểm tương tác.",
+        "en": "When you reach <b>150 affinity points (Love)</b> on a normal skin, <b>press, hold and drag the Promise Ring "
+        "icon</b> (above the head, left of the gift box) <b>onto the character</b> to perform the ring ceremony: "
+        "petal effects and the character says <b>Pledge</b>. Releasing outside the character makes the ring fly back. "
+        "The ring is given once per character (kept across skins) and is not shown while wearing the Oath Skin. "
+        "To redo it: <b>Settings</b> &rarr; Reset interaction points.",
+    },
     "help.right.t": {"vi": "Click chuột phải", "en": "Right click"},
     "help.right.d": {
-        "vi": "Mở bảng tuỳ chọn: đổi nhân vật, đổi trang phục, chỉnh độ trong suốt, cài đặt, trợ giúp, "
-        "thoát ứng dụng. Menu này cũng nằm ở biểu tượng khay hệ thống.",
-        "en": "Opens the options menu: change character, change skin, opacity, settings, help, quit. "
-        "The same menu is available from the system tray icon.",
+        "vi": "Mở menu nhanh: đổi nhân vật, đổi trang phục, <b>Focus Mode</b>, mở thư mục dữ liệu, <b>Cài đặt</b>, "
+        "thoát. Kích thước, âm lượng, độ trong suốt, Hover Mode, thoại khi rảnh, ngôn ngữ... nằm trong "
+        "<b>Cài đặt</b>. Menu này cũng có ở icon khay hệ thống.",
+        "en": "Opens the quick menu: change character, change skin, <b>Focus Mode</b>, open data folder, "
+        "<b>Settings</b>, quit. Size, volume, opacity, Hover Mode, idle voice, language... are in "
+        "<b>Settings</b>. The same menu is available from the system tray icon.",
     },
     "help.hover.t": {"vi": "Phím tắt Hover Mode: {hotkey}", "en": "Hover Mode hotkey: {hotkey}"},
     "help.hover.d": {
         "vi": "Bật/tắt chế độ xuyên thấu chuột (chuột đi xuyên qua nhân vật xuống ứng dụng bên dưới). "
         "Nhân vật nói <b>Start mission</b> khi bật và <b>Return from mission</b> khi tắt. "
-        "Phím tắt này hoạt động ở mọi ứng dụng; đổi bằng <i>hover_hotkey</i> trong config.yaml.",
+        "Phím hoạt động ở mọi ứng dụng; đổi trong <b>Cài đặt</b> (gán một phím, tổ hợp phím, hoặc nút chuột "
+        "giữa / Mouse 4 / Mouse 5).",
         "en": "Toggles click-through mode (the mouse passes through the character to the app below). "
         "The character says <b>Start mission</b> when turned on and <b>Return from mission</b> when "
-        "turned off. The hotkey works in any app; change it with <i>hover_hotkey</i> in config.yaml.",
+        "turned off. The key works in any app; change it in <b>Settings</b> (a key, a combination, or the "
+        "middle / Mouse 4 / Mouse 5 button).",
+    },
+    "help.focus.t": {"vi": "Focus Mode", "en": "Focus Mode"},
+    "help.focus.d": {
+        "vi": "Chuột phải &rarr; <b>Focus Mode</b>, đặt giờ : phút : giây rồi Bắt đầu. Nhân vật tự bật Hover Mode, "
+        "hiện khung <b>đếm ngược</b> phía trên đầu; trong lúc đó phím tắt Hover bị khóa. Hết giờ nhân vật báo "
+        "hoàn thành và trả chuột lại. Muốn dừng sớm: chuột phải vào icon khay hệ thống &rarr; <b>Hủy Focus Mode</b>.",
+        "en": "Right click &rarr; <b>Focus Mode</b>, set hours : minutes : seconds and Start. The character turns "
+        "Hover Mode on and shows a <b>countdown</b> above its head; the Hover hotkey is locked meanwhile. When "
+        "time is up it announces completion and gives the mouse back. To stop early: right-click the tray icon "
+        "&rarr; <b>Cancel Focus Mode</b>.",
     },
     "help.idle.t": {"vi": "Tự động nói khi rảnh", "en": "Automatic idle voice"},
     "help.idle.d": {
         "vi": "Sau <b>{time}</b> không tương tác, nhân vật tự nói lần lượt <b>Task</b>, <b>Mail</b>, "
         "<b>Commission</b> rồi lặp lại. Mọi thao tác (click, kéo, đổi trang phục, đổi nhân vật, "
-        "Hover Mode...) đều đếm lại từ đầu. Chỉnh ở menu <i>Thoại khi rảnh</i> hoặc "
-        "<i>idle_voice_interval</i> (giây) trong config.yaml.",
+        "Hover Mode...) đều đếm lại từ đầu. Chỉnh trong <b>Cài đặt</b>.",
         "en": "After <b>{time}</b> without interaction, the character says <b>Task</b>, <b>Mail</b>, "
         "<b>Commission</b> in turn, then repeats. Any interaction (click, drag, changing skin or "
-        "character, Hover Mode...) restarts the countdown. Adjust it in the <i>Idle voice</i> menu or "
-        "with <i>idle_voice_interval</i> (seconds) in config.yaml.",
+        "character, Hover Mode...) restarts the countdown. Adjust it in <b>Settings</b>.",
     },
     "help.idle.off": {
-        "vi": "Đang <b>tắt</b>. Bật ở menu <i>Thoại khi rảnh</i> hoặc đặt <i>idle_voice_interval</i> "
-        "(giây) trong config.yaml.",
-        "en": "Currently <b>off</b>. Turn it on from the <i>Idle voice</i> menu or set "
-        "<i>idle_voice_interval</i> (seconds) in config.yaml.",
+        "vi": "Đang <b>tắt</b>. Bật trong <b>Cài đặt</b> (mục thoại khi rảnh).",
+        "en": "Currently <b>off</b>. Turn it on in <b>Settings</b> (idle voice).",
     },
     "help.keys.t": {"vi": "Phím và chuột giữa", "en": "Keys and middle button"},
     "help.keys.d": {
@@ -189,6 +231,126 @@ _STRINGS: dict[str, dict[str, str]] = {
         "en": "While the character window is focused: <b>J / K</b> change skin, <b>T</b> always on top, "
         "<b>S</b> flip, <b>F</b> floating, <b>Esc</b> or <b>middle click</b> to quit.",
     },
+    # ---- Menu / khay ---------------------------------------------------------
+    "menu.focus": {"vi": "Focus Mode...", "en": "Focus Mode..."},
+    "menu.focus_cancel": {"vi": "Hủy Focus Mode", "en": "Cancel Focus Mode"},
+    "menu.settings": {"vi": "Cài đặt...", "en": "Settings..."},
+    "tray.tooltip_focus": {"vi": "{name} - Focus còn {time}", "en": "{name} - Focus {time} left"},
+    # ---- Cửa sổ Cài đặt ------------------------------------------------------
+    "settings.title": {"vi": "Cài đặt - Moe Moe Secretary", "en": "Settings - Moe Moe Secretary"},
+    "settings.group_display": {"vi": "Hiển thị và âm thanh", "en": "Display and sound"},
+    "settings.scale": {"vi": "Kích thước nhân vật", "en": "Character size"},
+    "settings.volume": {"vi": "Âm lượng giọng nói", "en": "Voice volume"},
+    "settings.group_modes": {"vi": "Chế độ và phím tắt", "en": "Modes and hotkeys"},
+    "settings.hover": {"vi": "Hover Mode (chuột xuyên qua nhân vật)", "en": "Hover Mode (mouse passes through)"},
+    "settings.hover_locked": {
+        "vi": "Đang khóa vì Focus Mode đang chạy.",
+        "en": "Locked while Focus Mode is running.",
+    },
+    "settings.bind_label": {"vi": "Phím / nút chuột bật-tắt Hover Mode", "en": "Hover Mode key / mouse button"},
+    "settings.bind_waiting": {"vi": "Hãy nhấn phím hoặc nút chuột...", "en": "Press a key or mouse button..."},
+    "settings.bind_none": {"vi": "(chưa gán)", "en": "(not set)"},
+    "settings.bind_risky_key": {
+        "vi": "Lưu ý: phím {hotkey} sẽ bị chiếm ở MỌI ứng dụng (không dùng để gõ / thao tác được nữa) khi chương trình đang chạy.",
+        "en": "Note: the {hotkey} key will be captured in EVERY app (it will stop working normally) while this program runs.",
+    },
+    "settings.bind_risky_mouse": {
+        "vi": "Lưu ý: nút {button} chỉ được lắng nghe, không bị chặn - nó vẫn hoạt động ở ứng dụng khác "
+        "(ví dụ Back / Forward, dán bằng nút giữa) nên có thể vừa bật/tắt Hover Mode vừa kích hoạt chức năng đó.",
+        "en": "Note: the {button} button is only listened to, never blocked - it still works in other apps "
+        "(e.g. Back / Forward, middle-click paste), so it may toggle Hover Mode and trigger that action too.",
+    },
+    "settings.idle": {"vi": "Thoại khi rảnh (0 = tắt)", "en": "Idle voice (0 = off)"},
+    "settings.unit_minute": {"vi": "Phút", "en": "Minutes"},
+    "settings.unit_second": {"vi": "Giây", "en": "Seconds"},
+    "settings.apply": {"vi": "Áp dụng", "en": "Apply"},
+    "settings.applied": {"vi": "Đã áp dụng ✓", "en": "Applied ✓"},
+    "settings.help": {"vi": "Hướng dẫn sử dụng", "en": "User guide"},
+    "settings.group_status": {"vi": "Nhân vật hiện tại", "en": "Current character"},
+    "settings.status_none": {"vi": "Chưa có nhân vật nào được tải.", "en": "No character loaded yet."},
+    "settings.points": {"vi": "Điểm tương tác của {name}: {points}", "en": "{name}'s interaction points: {points}"},
+    "settings.tier": {"vi": "Cấp thân mật đang áp dụng: {tier}", "en": "Affinity level in use: {tier}"},
+    "settings.next_gift": {"vi": "Mốc hộp quà kế tiếp: {milestone} điểm", "en": "Next gift milestone: {milestone} points"},
+    "settings.gift_waiting": {
+        "vi": "Đang có {count} hộp quà chờ mở (bấm vào hộp quà trên đầu nhân vật).",
+        "en": "{count} gift box(es) waiting (click the box above the character).",
+    },
+    "settings.reset": {"vi": "Đặt lại điểm tương tác nhân vật này", "en": "Reset this character's interaction points"},
+    "settings.reset_title": {"vi": "Xác nhận đặt lại", "en": "Confirm reset"},
+    "settings.reset_confirm": {
+        "vi": "Đặt lại điểm tương tác của {name} về 0, xóa lịch sử hộp quà và gỡ trạng thái đã trao nhẫn của nhân vật này?\n"
+        "(Bạn có thể trải nghiệm lại nghi thức trao Nhẫn Tuyên Thệ khi đủ 150 điểm.)\nThao tác này không hoàn tác được.",
+        "en": "Reset {name}'s interaction points to 0, clear the gift history and remove the ring from this character?\n"
+        "(You can redo the Promise Ring ceremony once 150 points are reached again.)\nThis cannot be undone.",
+    },
+    "settings.oath_status": {"vi": "Trạng thái Tuyên thệ: {status}", "en": "Oath status: {status}"},
+    "settings.oath_none": {"vi": "Chưa trao nhẫn", "en": "No ring given yet"},
+    "settings.oath_done": {"vi": "Đã trao nhẫn 💍", "en": "Ring given 💍"},
+    "settings.oath_skin": {"vi": "Đang mặc Oath Skin", "en": "Wearing the Oath Skin"},
+    "settings.oath_done_skin": {"vi": "Đã trao nhẫn 💍 (đang mặc Oath Skin)", "en": "Ring given 💍 (wearing the Oath Skin)"},
+    # ---- Focus Mode ----------------------------------------------------------
+    "focus.title": {"vi": "Focus Mode", "en": "Focus Mode"},
+    "focus.intro": {
+        "vi": "Đặt thời gian tập trung. Trong lúc đó chuột sẽ xuyên qua nhân vật và có khung đếm ngược phía trên đầu.",
+        "en": "Set your focus time. Meanwhile the mouse passes through the character and a countdown is shown above its head.",
+    },
+    "focus.hours": {"vi": "giờ", "en": "h"},
+    "focus.minutes": {"vi": "phút", "en": "min"},
+    "focus.seconds": {"vi": "giây", "en": "s"},
+    "focus.start": {"vi": "Bắt đầu", "en": "Start"},
+    "focus.cancel": {"vi": "Hủy", "en": "Cancel"},
+    "focus.confirm_title": {"vi": "Hủy Focus Mode", "en": "Cancel Focus Mode"},
+    "focus.confirm_text": {
+        "vi": "Bạn có chắc muốn hủy Focus Mode đang chạy không?",
+        "en": "Are you sure you want to cancel the running Focus Mode?",
+    },
+    "focus.no_tray": {
+        "vi": "Không thể bắt đầu Focus Mode vì máy không có khay hệ thống để hủy giữa chừng.",
+        "en": "Cannot start Focus Mode: there is no system tray icon to cancel it from.",
+    },
+    # ---- Thông báo ---------------------------------------------------------------
+    "status.affinity_up": {
+        "vi": "Mức độ thân mật với {name} đã đạt {level}!",
+        "en": "Affinity with {name} reached {level}!",
+    },
+    "status.gift_new": {
+        "vi": "Có quà tặng cho {name}",
+        "en": "There is a gift for {name}",
+    },
+    "status.gift_opened": {
+        "vi": "Đã mở hộp quà mốc {milestone} điểm của {name}!",
+        "en": "Opened {name}'s {milestone}-point gift!",
+    },
+    "status.reset_done": {
+        "vi": "Đã đặt lại điểm tương tác của {name}.",
+        "en": "{name}'s interaction points were reset.",
+    },
+    "status.oath_done": {
+        "vi": "Đã trao Nhẫn Tuyên Thệ cho {name}!",
+        "en": "Promise Ring given to {name}!",
+    },
+    "status.ring_available": {
+        "vi": "Nhẫn Tuyên Thệ đã xuất hiện! Kéo nó thả vào {name}.",
+        "en": "The Promise Ring has appeared! Drag it onto {name}.",
+    },
+    "status.focus_started": {
+        "vi": "Bắt đầu Focus Mode: {time}. Chúc bạn tập trung!",
+        "en": "Focus Mode started: {time}. Stay focused!",
+    },
+    "status.focus_done": {
+        "vi": "Hoàn thành Focus Mode ({time})! Làm tốt lắm, Chỉ huy.",
+        "en": "Focus Mode complete ({time})! Well done, Commander.",
+    },
+    "status.focus_cancelled": {"vi": "Đã hủy Focus Mode.", "en": "Focus Mode cancelled."},
+    "status.focus_locked": {
+        "vi": "Hover Mode đang bị khóa vì Focus Mode chưa kết thúc.",
+        "en": "Hover Mode is locked until Focus Mode ends.",
+    },
+    "status.bind_failed": {
+        "vi": "Không đăng ký được {hotkey}; giữ nguyên {old}.",
+        "en": "Could not register {hotkey}; keeping {old}.",
+    },
+    "status.bind_changed": {"vi": "Đã gán {hotkey} cho Hover Mode.", "en": "{hotkey} is now the Hover Mode key."},
     # ---- Đơn vị thời gian --------------------------------------------
     "unit.hour": {"vi": "{n} giờ", "en": "{n} h"},
     "unit.minute": {"vi": "{n} phút", "en": "{n} min"},

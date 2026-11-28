@@ -32,9 +32,15 @@ def test_voice_category_names():
         "Mail": "mail", "Mail Reminder": "mail",
         "Commission": "commission", "Commission Complete": "commission",
         "Affinity (Love)": "affinity_love", "Pledge": "pledge",
+        # Đa nhấp chuột, bốn bậc Affinity, hộp quà
+        "Details": "details", "Secretary (Touch)": "secretary_touch", "Secretary (Touch) 2": "secretary_touch",
+        "Secretary (Special Touch)": "special_touch", "Special Touch 2": "special_touch",
+        "Affinity (Stranger)": "affinity_stranger", "Affinity (Friendly)": "affinity_friendly",
+        "Affinity (Like)": "affinity_like", "Affinity (Crush)": "affinity_like",
+        "Present": "present", "Gift": "present", "Present 2": "present",
         # Những mục KHÔNG được nhầm vào nhóm nào
-        "Task Complete": None, "Mission Complete": None, "Affinity (Crush)": None,
-        "Affinity (Friendly)": None, "Secretary (Touch)": None, "Login": None, "": None,
+        "Task Complete": None, "Mission Complete": None, "Affinity (Disappointed)": None,
+        "Secretary (Idle)": None, "Secretary (Idle) 2": None, "Login": None, "": None,
         # "commission" chứa chữ "mission" nhưng không phải bắt đầu / kết thúc nhiệm vụ
         "Return From Commission": "commission",
     }
@@ -51,10 +57,30 @@ def test_voice_matches_case_and_keywords():
     assert voice_matches("Pledge", VOICE_PLEDGE) and voice_matches("Task", VOICE_TASK)
     # Phải phân biệt được các mục gần giống nhau
     assert not voice_matches("Task Complete", VOICE_TASK)
-    assert not voice_matches("Affinity (Crush)", VOICE_LOVE)
+    assert not voice_matches("Affinity (Crush)", VOICE_LOVE)  # "Crush" là bậc Like, không phải Love
     assert not voice_matches("Starting Mission", VOICE_RETURN_MISSION)
     assert not voice_matches("Return From Commission", VOICE_RETURN_MISSION)
     assert not voice_matches("", VOICE_TASK) and not voice_matches("Task", [])
+
+
+def test_new_voice_matching_and_oath_detection():
+    from src.models import (
+        VOICE_AFFINITY_FRIENDLY, VOICE_AFFINITY_LIKE, VOICE_AFFINITY_STRANGER, VOICE_DETAILS, VOICE_PRESENT,
+        VOICE_SPECIAL_TOUCH, VOICE_TOUCH, is_oath_skin,
+    )
+
+    assert voice_matches("Secretary (Touch) 2", VOICE_TOUCH) and not voice_matches("Secretary (Special Touch)", VOICE_TOUCH)
+    assert voice_matches("secretary special touch", VOICE_SPECIAL_TOUCH) and not voice_matches("Secretary (Touch)", VOICE_SPECIAL_TOUCH)
+    assert voice_matches("Details", VOICE_DETAILS) and not voice_matches("Secretary (Idle)", VOICE_DETAILS)
+    assert voice_matches("Affinity (Crush)", VOICE_AFFINITY_LIKE) and voice_matches("Affinity (Like)", VOICE_AFFINITY_LIKE)
+    assert voice_matches("Affinity (Friendly)", VOICE_AFFINITY_FRIENDLY) and not voice_matches("Affinity (Friendly)", VOICE_AFFINITY_STRANGER)
+    assert voice_matches("Present", VOICE_PRESENT) and voice_matches("gift", VOICE_PRESENT) and not voice_matches("Pledge", VOICE_PRESENT)
+
+    # Trang phục cưới nhận diện theo tên / tên phụ / tên nhóm thoại (dữ liệu cache cũ không có cờ riêng)
+    assert is_oath_skin("Wedding") and is_oath_skin("Starlight Oath") and is_oath_skin("誓约的星光")
+    assert is_oath_skin("Skin 3", aliases=["Oath Skin"]) and is_oath_skin("Bridal", group="誓约的星光 / Starlight Oath")
+    assert not is_oath_skin("Default") and not is_oath_skin("Hot Springs", aliases=["Hot Springs"], group="Hot Springs")
+    assert not is_oath_skin("Christmas", aliases=["Reindeer Master"], group=None)
 
 
 # ---------------------------------------------------------------- tải trước giọng nói
